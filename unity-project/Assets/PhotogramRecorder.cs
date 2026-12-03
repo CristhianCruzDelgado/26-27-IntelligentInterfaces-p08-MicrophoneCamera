@@ -5,26 +5,25 @@ public class PhotogramRecorder : MonoBehaviour
 {
     private Material tvMaterial;
     private WebCamTexture webcamTexture;
-    private string generatedPhotogramsPath = "";
+    private string savePath;
     private int captureCounter = 1;
 
     void Start()
     {
         tvMaterial = GetComponent<Renderer>().material;
 
-        WebCamDevice[] devices = WebCamTexture.devices;
-        if (devices.Length == 0)
+        if (WebCamTexture.devices.Length == 0)
         {
             Debug.LogError("No se ha encontrado ninguna cámara.");
             enabled = false;
             return;
         }
 
-        string cameraName = devices[0].name;
+        string cameraName = WebCamTexture.devices[0].name;
         Debug.Log("Cámara seleccionada: " + cameraName);
 
         webcamTexture = new WebCamTexture(cameraName);
-        tvMaterial.mainTexture = webcamTexture;
+        savePath = Application.persistentDataPath;
 
         Debug.Log("Pulsa S para iniciar, P para parar y X para capturar.");
     }
@@ -44,31 +43,18 @@ public class PhotogramRecorder : MonoBehaviour
             Debug.Log("Captura de vídeo detenida");
         }
 
-        if (Input.GetKeyDown(KeyCode.X))
+        if (Input.GetKeyDown(KeyCode.X) && webcamTexture.isPlaying)
         {
-            TakeSnapshot();
-        }
-    }
+            Texture2D snapshot = new Texture2D(webcamTexture.width, webcamTexture.height);
+            snapshot.SetPixels(webcamTexture.GetPixels());
+            snapshot.Apply();
 
-    void TakeSnapshot()
-    {
-        Texture2D snapshot = new Texture2D(webcamTexture.width, webcamTexture.height);
-        snapshot.SetPixels(webcamTexture.GetPixels());
-        snapshot.Apply();
+            string file = Path.Combine(savePath, captureCounter + ".png");
+            File.WriteAllBytes(file, snapshot.EncodeToPNG());
+            Debug.Log("Fotograma guardado en: " + file);
 
-        string file = generatedPhotogramsPath + captureCounter.ToString() + ".png";
-        File.WriteAllBytes(file, snapshot.EncodeToPNG());
-        Debug.Log("Fotograma guardado en: " + Path.GetFullPath(file));
-
-        Destroy(snapshot);
-        captureCounter++;
-    }
-
-    void OnDestroy()
-    {
-        if (webcamTexture != null && webcamTexture.isPlaying)
-        {
-            webcamTexture.Stop();
+            Destroy(snapshot);
+            captureCounter++;
         }
     }
 }

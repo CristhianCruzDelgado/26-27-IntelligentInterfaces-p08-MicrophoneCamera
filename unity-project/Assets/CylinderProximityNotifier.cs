@@ -4,18 +4,24 @@ public class CylinderProximityNotifier : MonoBehaviour
 {
     public delegate void CollisionAction();
     public static event CollisionAction OnCubeApproachedReference;
+    private Transform cube;
     private float proximityThreshold = 2f;
     private bool eventEmitted = false;
 
-    void Update()
+    void Start()
     {
         GameObject cubeObject = GameObject.FindGameObjectWithTag("Cube");
-        if (!eventEmitted && cubeObject != null)
+        if (cubeObject != null)
         {
-            float distance = Vector3.Distance(cubeObject.transform.position,
-                                                transform.position);
+            cube = cubeObject.transform;
+        }
+    }
 
-            if (distance < proximityThreshold)
+    void Update()
+    {
+        if (cube != null && !eventEmitted) 
+        {
+            if (Vector3.Distance(cube.position, transform.position) < proximityThreshold)
             {
                 eventEmitted = true;
                 OnCubeApproachedReference?.Invoke();

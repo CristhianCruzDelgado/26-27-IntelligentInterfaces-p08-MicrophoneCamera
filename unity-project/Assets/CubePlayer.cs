@@ -2,13 +2,13 @@ using UnityEngine;
 
 public class CubePlayer : MonoBehaviour
 {
-    private Rigidbody rigidbody;
+    private Rigidbody body;
     private Vector3 direction;
     private float speed = 2f;
 
     void Start()
     {
-        rigidbody = GetComponent<Rigidbody>();
+        body = GetComponent<Rigidbody>();
     }
 
     void Update()
@@ -18,9 +18,9 @@ public class CubePlayer : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rigidbody.linearVelocity = 
+        body.linearVelocity = 
             new Vector3(direction.x * speed, 
-                        rigidbody.linearVelocity.y, 
+                        body.linearVelocity.y, 
                         direction.z * speed);
     }
 
