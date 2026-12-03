@@ -14,47 +14,62 @@ public class PhotogramRecorder : MonoBehaviour
 
         if (WebCamTexture.devices.Length == 0)
         {
-            Debug.LogError("No se ha encontrado ninguna cámara.");
+            Debug.LogError("No camera was found.");
             enabled = false;
             return;
         }
 
         string cameraName = WebCamTexture.devices[0].name;
-        Debug.Log("Cámara seleccionada: " + cameraName);
+        Debug.Log("Selected camera: " + cameraName);
 
         webcamTexture = new WebCamTexture(cameraName);
         savePath = Application.persistentDataPath;
 
-        Debug.Log("Pulsa S para iniciar, P para parar y X para capturar.");
+        Debug.Log("Press S to start, P to stop and X to capture.");
     }
 
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.S))
         {
-            tvMaterial.mainTexture = webcamTexture;
-            webcamTexture.Play();
-            Debug.Log("Captura de vídeo iniciada");
+            StartVideoCapture();
         }
 
         if (Input.GetKeyDown(KeyCode.P))
         {
-            webcamTexture.Stop();
-            Debug.Log("Captura de vídeo detenida");
+            StopVideoCapture();
         }
 
         if (Input.GetKeyDown(KeyCode.X) && webcamTexture.isPlaying)
         {
-            Texture2D snapshot = new Texture2D(webcamTexture.width, webcamTexture.height);
-            snapshot.SetPixels(webcamTexture.GetPixels());
-            snapshot.Apply();
-
-            string file = Path.Combine(savePath, captureCounter + ".png");
-            File.WriteAllBytes(file, snapshot.EncodeToPNG());
-            Debug.Log("Fotograma guardado en: " + file);
-
-            Destroy(snapshot);
-            captureCounter++;
+            CaptureFrame();
         }
+    }
+
+    private void StartVideoCapture()
+    {
+        tvMaterial.mainTexture = webcamTexture;
+        webcamTexture.Play();
+        Debug.Log("Video capture started");
+    }
+
+    private void StopVideoCapture()
+    {
+        webcamTexture.Stop();
+        Debug.Log("Video capture stopped");
+    }
+
+    private void CaptureFrame()
+    {
+        Texture2D snapshot = new Texture2D(webcamTexture.width, webcamTexture.height);
+        snapshot.SetPixels(webcamTexture.GetPixels());
+        snapshot.Apply();
+
+        string file = Path.Combine(savePath, captureCounter + ".png");
+        File.WriteAllBytes(file, snapshot.EncodeToPNG());
+        Debug.Log("Frame saved to: " + file);
+
+        Destroy(snapshot);
+        captureCounter++;
     }
 }

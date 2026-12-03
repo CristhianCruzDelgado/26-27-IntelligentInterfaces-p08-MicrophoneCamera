@@ -1,0 +1,12 @@
+# Only version the folders Unity needs to rebuild the project.
+# Everything else in unity-project/ (Library, Temp, Logs, obj, UserSettings,
+# Build, .csproj/.sln files, IDE folders...) is generated locally and ignored.
+
+# Ignore everything at this level...
+/*
+
+# ...except these:
+!/.gitignore
+!/Assets/
+!/Packages/
+!/ProjectSettings/
